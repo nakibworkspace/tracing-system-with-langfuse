@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    container_name: langfuse-demo
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - ENVIRONMENT=development
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      # PYTHONPATH already set in Dockerfile, but can override here if needed
+      # - PYTHONPATH=/app
+    volumes:
+      # Mount the ENTIRE project for hot reload to work
+      - .:/app
+      # Exclude __pycache__ and .cache from syncing to avoid conflicts
+      - /app/__pycache__
+      - /app/src/__pycache__
+      - /app/.cache
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: python -m uvicorn src.main:app --host 0.0.0.0 --port 8000
+    restart: unless-stopped
